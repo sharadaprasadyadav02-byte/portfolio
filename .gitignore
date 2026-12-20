@@ -1,0 +1,16 @@
+# build output
+PortfolioBackend/target/
+PortfolioFrontend/dist/
+PortfolioFrontend/node_modules/
+
+# secrets and local settings
+.env
+*.env.local
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# local scratch
+Claude outputs/
+backend_run_commands/

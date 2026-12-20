@@ -1,0 +1,64 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Behind Nginx / a cloud load balancer, trust X-Forwarded-* so getRemoteAddr() is the real client IP.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:framework}
+
+spring:
+  application:
+    name: portfolio-backend
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/portfolio_db}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  mvc:
+    problemdetails:
+      enabled: true
+  # Optional email alerts for contact-form messages: set SPRING_MAIL_HOST, SPRING_MAIL_PORT,
+  # SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD (e.g. a Gmail app password) as environment variables.
+  # Without them, messages are only saved in MongoDB.
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  contact:
+    max-per-window: ${CONTACT_MAX_PER_HOUR:5}
+    window: PT1H
+    notify-to: ${CONTACT_NOTIFY_TO:}
+    from: ${SPRING_MAIL_USERNAME:}
+
+management:
+  health:
+    mail:
+      enabled: false           # a slow SMTP server must not mark the API as down
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true          # /actuator/health/liveness and /readiness for Kubernetes / cloud health checks
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: portfolio-backend
+    description: Portfolio API (Spring Boot + MongoDB)
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
